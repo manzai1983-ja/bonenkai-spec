@@ -134,7 +134,8 @@
 <h2 id="arch">8. システム構成</h2>
 <table>
   <tr><th>部品</th><th>内容</th></tr>
-  <tr><td>Google Apps Script</td><td>本体。Webアプリ（出欠表・食べログ入力ページ、LINE Webhook）と毎朝のトリガー。所有者のGoogleアカウントで動作</td></tr>
+  <tr><td>Google Apps Script</td><td>本体。Webアプリ（出欠表ページへのデータ提供、食べログ入力ページ、LINE Webhook）と毎朝のトリガー。所有者のGoogleアカウントで動作</td></tr>
+  <tr><td>GitHub Pages</td><td>出欠表・投票ページ（https://manzai1983-ja.github.io/bonenkai-spec/app/）。データはGASに問い合わせる</td></tr>
   <tr><td>LINE公式アカウント「忘年会幹事」</td><td>Messaging API。チャネルIDとシークレットから都度15分の短期トークンを発行して送信</td></tr>
   <tr><td>Googleスプレッドシート</td><td>「忘年会幹事Bot_記録」：出欠・コメント・投票・候補店・ログ</td></tr>
   <tr><td>Google Cloud</td><td>Places API (New) 用。Places専用に制限したAPIキー</td></tr>
