@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>忘年会 出欠表</title>
+<style>
+  body { font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; margin: 0; color: #222; background: #faf7f5; }
+  header { background: #B8322A; color: #fff; padding: 10px 12px; font-size: 18px; font-weight: bold; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 5; }
+  header .back { color: #fff; font-size: 13px; font-weight: normal; text-decoration: none; border: 1px solid rgba(255,255,255,.7); border-radius: 14px; padding: 4px 10px; white-space: nowrap; }
+  .backbtn { display: block; text-align: center; margin: 4px 0 20px; color: #06C755; font-weight: bold; text-decoration: none; border: 2px solid #06C755; border-radius: 8px; padding: 11px; background: #fff; }
+  main { padding: 12px; max-width: 720px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  h2 { font-size: 16px; margin: 0 0 10px; color: #B8322A; }
+  .note { font-size: 12px; color: #666; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #e3dcd8; padding: 7px 6px; text-align: center; white-space: nowrap; }
+  th { background: #f6eee9; font-weight: normal; }
+  td.n { text-align: left; color: #1a5fb4; text-decoration: underline; cursor: pointer; }
+  td.c { text-align: left; font-size: 12px; color: #555; white-space: normal; min-width: 90px; }
+  .yes { color: #E8603C; font-weight: bold; }
+  .no { color: #aaa; }
+  .best { background: #fff3cd; }
+  label.lbl { display: block; font-size: 13px; margin: 10px 0 4px; }
+  input[type=text], select { width: 100%; box-sizing: border-box; font-size: 16px; padding: 9px; border: 1px solid #ccc; border-radius: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  .row .d { flex: 1; font-weight: bold; }
+  .seg button { font-size: 15px; padding: 8px 14px; border: 1px solid #ccc; background: #fff; border-radius: 6px; }
+  .seg button.on-yes { background: #E8603C; color: #fff; border-color: #E8603C; }
+  .seg button.on-maybe { background: #E8A400; color: #fff; border-color: #E8A400; }
+  .maybe { color: #E8A400; font-weight: bold; }
+  .seg button.on-no { background: #777; color: #fff; border-color: #777; }
+  .btn { width: 100%; font-size: 16px; padding: 12px; border: 0; border-radius: 8px; background: #E8603C; color: #fff; font-weight: bold; margin-top: 12px; }
+  .btn.sub { background: #eee; color: #444; font-weight: normal; }
+  .msg { margin-top: 10px; font-size: 14px; }
+  .err { color: #c00; }
+  .ok { color: #2a7a2a; }
+  .shop { border: 1px solid #e3dcd8; border-radius: 8px; padding: 10px; margin: 8px 0; display: flex; gap: 10px; }
+  .shop img { width: 90px; height: 70px; object-fit: cover; border-radius: 6px; }
+  .shop.win { background: #fff3cd; border-color: #e8c25c; }
+  .shop input { transform: scale(1.4); margin-top: 4px; }
+  .rk { display: grid; grid-template-columns: 2.6em 1fr auto; gap: 2px 8px; align-items: center; padding: 7px 0; border-top: 1px solid #f0e8e4; }
+  .rk:first-of-type { border-top: 0; }
+  .rk .pos { font-weight: bold; color: #B8322A; font-size: 15px; }
+  .rk .nm { font-weight: bold; font-size: 14px; }
+  .rk .vc { font-weight: bold; font-size: 18px; text-align: right; }
+  .rk .vc small { font-size: 12px; font-weight: normal; }
+  .rk .sub { grid-column: 2 / 4; font-size: 12px; color: #666; }
+  .rk .bar { grid-column: 2 / 4; height: 8px; background: #f3ebe7; border-radius: 4px; overflow: hidden; }
+  .rk .bar i { display: block; height: 100%; background: #E8603C; border-radius: 4px; }
+  .rk.top .bar i { background: #B8322A; }
+  .badge { display: inline-block; font-size: 11px; font-weight: bold; color: #fff; background: #B8322A; border-radius: 10px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 14px; padding: 6px 12px; border: 1px solid #ccc; border-radius: 16px; background: #fff; color: #333; }
+  .chip.on { background: #E8603C; color: #fff; border-color: #E8603C; }
+  .badge.tie { background: #a0782a; }
+</style>
+</head>
+<body>
+<!-- LINE の特定のトークを開くURLは無いので、トーク一覧を開く（LINE内のブラウザなら右上の×でも戻れる） -->
+<header><a class="back" href="https://line.me/R/nv/chat">← LINEに戻る</a><span>🍲 <span id="yr"></span>年 忘年会</span></header>
+<main>
+  <div id="app"><div class="card">読み込み中…</div></div>
+  <a class="backbtn" href="https://line.me/R/nv/chat">LINEのトークに戻る</a>
+</main>
+<script>
+var Q = new URLSearchParams(location.search), KEY = Q.get('v') || '', YEAR = Number(Q.get('y')) || new Date().getFullYear();
+document.getElementById('yr').textContent = YEAR;
+var API = "https://script.google.com/macros/s/AKfycbwuY9vIzQzCARitr7E7-LmTdB9PiarpUKAwd9sxHJppqMZEYPT7vbnylTafGJnsB5qP/exec";
+function rpc(fn, args) {
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: fn, args: [KEY, YEAR].concat(args || []) }) })
+    .then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); return j.data; });
+}
+var D = null, form = { name: '', ans: {}, comment: '' };
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function call(fn, args, done) {
+  setMsg('送信中…', '');
+  rpc(fn, args).then(function (d) { D = d; done && done(); render(); })
+    .catch(function (e) { setMsg((e && e.message) || '通信できませんでした。もう一度お試しください', 'err'); });
+}
+function setMsg(t, cls) { var m = document.getElementById('msg'); if (m) { m.className = 'msg ' + cls; m.textContent = t; } }
+
+function table() {
+  var max = Math.max.apply(null, D.totals.concat([0]));
+  var h = '<div class="scroll"><table><tr><th>名前</th>';
+  D.dates.forEach(function (d, i) { h += '<th class="' + (max && D.totals[i] === max ? 'best' : '') + '">' + d.label + '</th>'; });
+  h += '<th>コメント</th></tr>';
+  D.people.forEach(function (p, pi) {
+    h += '<tr><td class="n" onclick="editPerson(' + pi + ')">' + esc(p.name) + '</td>';
+    D.dates.forEach(function (d) {
+      var a = p.ans[d.md];
+      h += a === '○' ? '<td class="yes">出席</td>' : a === '△' ? '<td class="maybe">未定</td>' : a === '×' ? '<td class="no">欠席</td>' : '<td class="no">－</td>';
+    });
+    h += '<td class="c">' + esc(p.comment) + '</td></tr>';
+  });
+  h += '<tr><th>出席の人数</th>';
+  D.totals.forEach(function (t, i) { h += '<th class="' + (max && t === max ? 'best' : '') + '"><b>' + t + '</b></th>'; });
+  h += '<th></th></tr></table></div>';
+  if (!D.people.length) h += '<p class="note">まだ誰も入力していません。</p>';
+  return h;
+}
+
+function editPerson(i) {
+  if (D.locked) return;
+  var p = D.people[i];
+  form = { name: p.name, ans: JSON.parse(JSON.stringify(p.ans)), comment: p.comment };
+  render(); document.getElementById('f').scrollIntoView({ behavior: 'smooth' });
+}
+function setAns(md, a) { syncText(); form.ans[md] = a; render(); }
+function syncText() {
+  var n = document.getElementById('nm'), c = document.getElementById('cm');
+  if (n) form.name = n.value; if (c) form.comment = c.value;
+}
+function save() {
+  syncText();
+  if (!form.name.trim()) return setMsg('名前を入力してください', 'err');
+  var miss = D.dates.filter(function (d) { return !form.ans[d.md]; });
+  if (miss.length) return setMsg(miss.map(function (d) { return d.label; }).join('、') + ' の出席／未定／欠席を選んでください', 'err');
+  call('apiSave', [form.name, form.ans, form.comment], function () { setTimeout(function () { setMsg('保存しました。表に反映されています。', 'ok'); }, 0); });
+}
+function del() {
+  syncText();
+  if (!form.name.trim()) return;
+  if (!confirm('「' + form.name + '」の回答を削除しますか？')) return;
+  var n = form.name; form = { name: '', ans: {}, comment: '' };
+  call('apiDelete', [n], function () { setTimeout(function () { setMsg('削除しました', 'ok'); }, 0); });
+}
+function newPerson() { form = { name: '', ans: {}, comment: '' }; render(); }
+
+function formHtml() {
+  var exists = D.people.some(function (p) { return p.name === form.name; });
+  var h = '<div class="card" id="f"><h2>' + (exists ? '✏️ ' + esc(form.name) + ' さんの回答を直す' : '✏️ 出欠を入力する') + '</h2>';
+  h += '<label class="lbl">名前（LINEの名前など、みんなが分かる名前）</label>';
+  h += '<input type="text" id="nm" maxlength="20" value="' + esc(form.name) + '" placeholder="例：たなか">';
+  D.dates.forEach(function (d) {
+    var a = form.ans[d.md];
+    h += '<div class="row"><span class="d">' + d.label + '</span><span class="seg">' +
+      '<button class="' + (a === '○' ? 'on-yes' : '') + '" onclick="setAns(\'' + d.md + '\',\'○\')">出席</button> ' +
+      '<button class="' + (a === '△' ? 'on-maybe' : '') + '" onclick="setAns(\'' + d.md + '\',\'△\')">未定</button> ' +
+      '<button class="' + (a === '×' ? 'on-no' : '') + '" onclick="setAns(\'' + d.md + '\',\'×\')">欠席</button></span></div>';
+  });
+  h += '<label class="lbl">コメント（任意）</label><input type="text" id="cm" maxlength="100" value="' + esc(form.comment) + '" placeholder="例：28日は遅れて参加">';
+  h += '<button class="btn" onclick="save()">保存する</button>';
+  if (exists) h += '<button class="btn sub" onclick="newPerson()">別の人として入力する</button><button class="btn sub" onclick="del()">この人の回答を削除</button>';
+  h += '<div id="msg" class="msg"></div>';
+  h += '<p class="note">表の名前を押すと、その人の回答を直せます。締切：' + D.deadline + ' まで（' + D.decideDay + ' の朝に集計）。どの日も3人以下なら中止です。</p></div>';
+  return h;
+}
+
+function voteHtml() {
+  var E = D.event, h = '<div class="card"><h2>📅 開催日：' + E.label + ' ' + (E.start || '') + '〜（' + E.attendees.length + '人）</h2>';
+  h += '<p class="note">出席：' + esc(E.attendees.join('、')) + '</p></div>';
+  var voters = {};
+  Object.keys(E.votes).forEach(function (n) { (voters[E.votes[n]] = voters[E.votes[n]] || []).push(n); });
+  h += statusHtml(voters);
+  h += '<div class="card"><h2>🗳 お店の投票' + (E.finalized ? '（締切済み）' : '　締切：' + E.voteEnd + ' いっぱい') + '</h2>';
+  E.shops.forEach(function (s, i) {
+    h += '<label class="shop' + (E.finalized && E.winner === i ? ' win' : '') + '">' +
+      (E.finalized ? '' : '<input type="radio" name="shop" value="' + i + '">') +
+      (s.photo ? '<img src="' + esc(s.photo) + '">' : '') +
+      '<div><b>' + '①②③④⑤⑥⑦'[i] + ' ' + esc(s.name) + '</b>　<b>' + E.counts[i] + '票</b><br>' +
+      '<span class="note">' + esc(s.ratingText || ('★' + (s.rating || '-'))) + '<br>' + s.price.toLocaleString() + '円 飲み放題付' + (s.avail ? '　空き：' + esc(s.avail) : '') + '</span><br>' +
+      '<span class="note">' + esc(s.course) + '</span><br><a href="' + esc(s.url) + '" target="_blank">コースを見る</a>' + (s.tabelog ? '　<a href="' + esc(s.tabelog) + '" target="_blank">食べログで見る</a>' : '') + '<br>' +
+      '<span class="note">投票：' + esc((voters[i] || []).join('、') || '－') + '</span></div></label>';
+  });
+  if (!E.finalized) {
+    // 名前の候補は datalist を使わずボタンで出す（Android の Chrome で候補の表示が崩れるため）
+    // ボタンは開催日に「出席」か「未定」の人。それ以外の人は名前を入力する
+    var names = targets();
+    h += '<label class="lbl">あなたの名前（誰でも投票できます）</label><input type="text" id="vn" maxlength="20" autocomplete="off" placeholder="出席にしていない人は名前を入力してください">';
+    if (names.length) h += '<p class="note" style="margin:8px 0 4px">' + E.label + ' に出席・未定の人はここから選ぶ：</p><div class="chips">' +
+      names.map(function (n, k) { return '<button type="button" class="chip" onclick="pickName(' + k + ')">' + esc(n) + '</button>'; }).join('') + '</div>';
+    VN = names;
+    h += '<button class="btn" onclick="vote()">投票する</button><div id="msg" class="msg"></div>' +
+      '<p class="note">投票し直すと上書きされます。投票がなければ食べログの点数が一番高いお店になります。</p>';
+  }
+  return h + '</div>';
+}
+/* 投票状況：票の多い順（同じ票数なら Google の評価が高い順。並びはサーバーと同じ rank） */
+function statusHtml(voters) {
+  var E = D.event, c = E.counts, rank = E.rank || E.shops.map(function (s, i) { return i; });
+  var total = c.reduce(function (a, b) { return a + b; }, 0), maxV = Math.max.apply(null, c.concat([1]));
+  var voted = Object.keys(E.votes), yet = targets().filter(function (n) { return !(n in E.votes); });
+  var h = '<div class="card"><h2>📊 投票状況' + (E.finalized ? '（結果）' : '') + '</h2>';
+  rank.forEach(function (i, k) {
+    var s = E.shops[i], tie = k > 0 && c[i] === c[rank[k - 1]] || (k < rank.length - 1 && c[i] === c[rank[k + 1]]);
+    var badge = E.finalized ? (E.winner === i ? '<span class="badge">決定</span>' : '')
+      : (k === 0 ? '<span class="badge' + (total && tie ? ' tie' : '') + '">' + (total ? (tie ? '同票・評価で1位' : 'いまの1位') : '投票なし→評価で1位') + '</span>' : '');
+    h += '<div class="rk' + (k === 0 ? ' top' : '') + '"><span class="pos">' + (k + 1) + '位</span>' +
+      '<span class="nm">' + '①②③④⑤'[i] + ' ' + esc(s.name) + badge + '</span><span class="vc">' + c[i] + '<small>票</small></span>' +
+      '<div class="bar"><i style="width:' + Math.round(c[i] / maxV * 100) + '%"></i></div>' +
+      '<span class="sub">' + esc(s.ratingText || ('★' + (s.rating || '-'))) + '　投票：' + esc((voters[i] || []).join('、') || '－') + '</span></div>';
+  });
+  h += '<p class="note">投票した人 ' + voted.length + ' 人' + (yet.length && !E.finalized ? '　出席・未定でまだの人：' + esc(yet.join('、')) : '') + '</p>';
+  h += '<p class="note">同じ票数のときは食べログの点数が高いお店が上になります。' + (E.finalized ? '' : '締切後、上のお店から空席を確認して決めます。') + '</p></div>';
+  return h;
+}
+var VN = [];
+/** 開催日に「出席」か「未定」の人（投票の対象者） */
+function targets() {
+  var md = D.event.md;
+  return D.people.filter(function (p) { return p.ans[md] === '○' || p.ans[md] === '△'; }).map(function (p) { return p.name; });
+}
+function pickName(k) {
+  document.getElementById('vn').value = VN[k];
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (b, i) { b.className = 'chip' + (i === k ? ' on' : ''); });
+}
+function vote() {
+  var n = document.getElementById('vn').value.trim(), r = document.querySelector('input[name=shop]:checked');
+  if (!n) return setMsg('名前を入力してください', 'err');
+  if (!r) return setMsg('お店を選んでください', 'err');
+  call('apiVote', [n, Number(r.value)], function () { setTimeout(function () { setMsg('投票しました', 'ok'); }, 0); });
+}
+
+function render() {
+  var h = '';
+  if (!D.invited) h = '<div class="card">まだ出欠募集は始まっていません。</div>';
+  else if (D.cancelled) h = '<div class="card"><h2>今年は中止になりました</h2><p class="note">またの機会に！</p></div><div class="card"><h2>出欠表</h2>' + table() + '</div>';
+  else {
+    if (D.event) h += voteHtml();
+    h += '<div class="card"><h2>出欠表' + (D.locked ? '（締切済み）' : '') + '</h2>' + table() + '</div>';
+    if (!D.locked) h += formHtml();
+  }
+  document.getElementById('app').innerHTML = h;
+}
+rpc('apiData').then(function (d) { D = d; render(); })
+  .catch(function (e) { document.getElementById('app').innerHTML = '<div class="card err">' + esc((e && e.message) || '読み込めませんでした') + '</div>'; });
+</script>
+</body>
+</html>
