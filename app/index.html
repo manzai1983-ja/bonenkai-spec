@@ -146,7 +146,7 @@ function formHtml() {
   h += '<button class="btn" onclick="save()">保存する</button>';
   if (exists) h += '<button class="btn sub" onclick="newPerson()">別の人として入力する</button><button class="btn sub" onclick="del()">この人の回答を削除</button>';
   h += '<div id="msg" class="msg"></div>';
-  h += '<p class="note">表の名前を押すと、その人の回答を直せます。締切：' + D.deadline + ' まで（' + D.decideDay + ' の朝に集計）。どの日も3人以下なら中止です。</p></div>';
+  h += '<p class="note">表の名前を押すと、その人の回答を直せます。締切：' + D.deadline + '（その時点で集計）。どの日も3人以下なら中止です。</p></div>';
   return h;
 }
 
@@ -156,7 +156,7 @@ function voteHtml() {
   var voters = {};
   Object.keys(E.votes).forEach(function (n) { (voters[E.votes[n]] = voters[E.votes[n]] || []).push(n); });
   h += statusHtml(voters);
-  h += '<div class="card"><h2>🗳 お店の投票' + (E.finalized ? '（締切済み）' : '　締切：' + E.voteEnd + ' いっぱい') + '</h2>';
+  h += '<div class="card"><h2>🗳 お店の投票' + (E.finalized ? '（締切済み）' : '　締切：' + E.voteEnd) + '</h2>';
   E.shops.forEach(function (s, i) {
     h += '<label class="shop' + (E.finalized && E.winner === i ? ' win' : '') + '">' +
       (E.finalized ? '' : '<input type="radio" name="shop" value="' + i + '">') +
