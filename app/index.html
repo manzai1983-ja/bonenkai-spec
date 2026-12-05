@@ -56,6 +56,14 @@
   .chip { font-size: 14px; padding: 6px 12px; border: 1px solid #ccc; border-radius: 16px; background: #fff; color: #333; }
   .chip.on { background: #E8603C; color: #fff; border-color: #E8603C; }
   .badge.tie { background: #a0782a; }
+  /* スマホ幅：出欠表を横スクロールなしで収める（日付を2行に、余白と文字を小さく） */
+  th .w { display: none; }
+  @media (max-width: 480px) {
+    table { font-size: 13px; }
+    th, td { padding: 6px 3px; }
+    th .w { display: inline; }
+    td.c { min-width: 4em; font-size: 11px; }
+  }
 </style>
 </head>
 <body>
@@ -86,7 +94,7 @@ function setMsg(t, cls) { var m = document.getElementById('msg'); if (m) { m.cla
 function table() {
   var max = Math.max.apply(null, D.totals.concat([0]));
   var h = '<div class="scroll"><table><tr><th>名前</th>';
-  D.dates.forEach(function (d, i) { h += '<th class="' + (max && D.totals[i] === max ? 'best' : '') + '">' + d.label + '</th>'; });
+  D.dates.forEach(function (d, i) { h += '<th class="' + (max && D.totals[i] === max ? 'best' : '') + '">' + d.label.replace('(', '<span class="w"><br></span>(') + '</th>'; });
   h += '<th>コメント</th></tr>';
   D.people.forEach(function (p, pi) {
     h += '<tr><td class="n" onclick="editPerson(' + pi + ')">' + esc(p.name) + '</td>';
@@ -96,7 +104,7 @@ function table() {
     });
     h += '<td class="c">' + esc(p.comment) + '</td></tr>';
   });
-  h += '<tr><th>出席の人数</th>';
+  h += '<tr><th>出席の<span class="w"><br></span>人数</th>';
   D.totals.forEach(function (t, i) { h += '<th class="' + (max && t === max ? 'best' : '') + '"><b>' + t + '</b></th>'; });
   h += '<th></th></tr></table></div>';
   if (!D.people.length) h += '<p class="note">まだ誰も入力していません。</p>';
