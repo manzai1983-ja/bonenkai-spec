@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>忘年会幹事Bot 仕様書</title>
+<title>幹事Bot 仕様書（忘年会・暑気払い）</title>
 <style>
-  :root { --red:#B8322A; --orange:#E8603C; --ink:#222; --sub:#666; --line:#e6dcd6; --bg:#faf7f5; }
+  :root { --red:#B8322A; --blue:#1E7FB8; --orange:#E8603C; --ink:#222; --sub:#666; --line:#e6dcd6; --bg:#faf7f5; }
   body { font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; color: var(--ink); background: var(--bg); margin: 0; line-height: 1.75; }
-  header { background: var(--red); color: #fff; padding: 28px 24px 20px; }
+  header { background: linear-gradient(90deg, var(--blue), var(--red)); color: #fff; padding: 28px 24px 20px; }
   header h1 { margin: 0; font-size: 26px; }
   header p { margin: 6px 0 0; opacity: .9; font-size: 14px; }
   main { max-width: 920px; margin: 0 auto; padding: 16px 20px 60px; }
@@ -18,21 +18,28 @@
   table { border-collapse: collapse; width: 100%; background: #fff; font-size: 14px; margin: 8px 0 14px; }
   th, td { border: 1px solid var(--line); padding: 7px 10px; vertical-align: top; text-align: left; }
   th { background: #f6eee9; font-weight: 600; white-space: nowrap; }
+  th.s { background: #e6f1f8; color: var(--blue); }
+  th.w { background: #f8e9e6; color: var(--red); }
   code { background: #f2ebe7; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
   .note { font-size: 13px; color: var(--sub); }
   .box { background: #fff; border-left: 4px solid var(--orange); padding: 10px 14px; margin: 10px 0; font-size: 14px; }
-  .warn { border-left-color: #c9a227; background: #fffaf0; }
   .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 10px 0; }
   .step { flex: 1 1 150px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 13px; }
   .step b { display: block; color: var(--red); font-size: 14px; }
   .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; background: #eee; color: #444; margin-left: 4px; }
+  .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+  .card { flex: 1 1 260px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-size: 14px; }
+  .card h3 { margin: 0 0 6px; }
+  .card.w { border-top: 5px solid var(--red); } .card.w h3 { color: var(--red); }
+  .card.s { border-top: 5px solid var(--blue); } .card.s h3 { color: var(--blue); }
+  .card ul { margin: 4px 0; padding-left: 18px; }
   footer { text-align: center; font-size: 12px; color: var(--sub); margin-top: 40px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>🍲 忘年会幹事Bot 仕様書</h1>
-  <p>LINEグループで毎年の忘年会を自動で調整する Google Apps Script アプリ ／ 2026-12-05 時点（デプロイ v22）</p>
+  <h1>🍺🍲 幹事Bot 仕様書（暑気払い・忘年会）</h1>
+  <p>LINEグループで毎年の<b>夏の暑気払い</b>と<b>冬の忘年会</b>を自動で調整する Google Apps Script アプリ ／ 2026-12-30 時点</p>
 </header>
 <main>
 
@@ -50,55 +57,50 @@
 </nav>
 
 <h2 id="overview">1. 概要</h2>
-<p>LINEグループに「忘年会幹事」Bot（LINE公式アカウント）を招待しておくと、毎年決まった日に自動で次のことを行う。</p>
+<p>LINEグループに幹事Bot（LINE公式アカウント「忘年会幹事」）を招待しておくと、毎年 <b>夏（暑気払い）</b> と <b>冬（忘年会）</b> の2回、決まった日に自動で次のことを行う。</p>
 <ul>
-  <li>出欠の募集（候補日 12/27〜12/30）と集計、開催日の決定</li>
-  <li>藤沢駅周辺の「鍋コース・飲み放題付き」のお店を探し、候補3店で投票</li>
+  <li>出欠の募集と集計、開催日の決定</li>
+  <li>藤沢駅周辺の飲み放題付きコースのお店を探し、候補3店で投票</li>
   <li>投票結果と空席を確認してお店を決定</li>
-  <li>夏は<b>暑気払い</b>も同じ流れで調整（6月第1土曜に出欠募集、候補日は7月の第2〜4土曜。鍋の条件なし）</li>
 </ul>
+<div class="cards">
+  <div class="card s" id="summer"><h3>🍺 暑気払い（夏）</h3><ul>
+    <li>出欠募集：<b>6月第1土曜</b></li>
+    <li>候補日：<b>7月の第2・第3・第4土曜</b></li>
+    <li>お店：<b>焼き鳥・刺身・海鮮・炭火焼など</b>、夏らしく「さっぱり・がっつり」系（鍋は外す）</li>
+  </ul></div>
+  <div class="card w" id="winter"><h3>🍲 忘年会（冬）</h3><ul>
+    <li>出欠募集：<b>11月第2土曜</b></li>
+    <li>候補日：<b>12/27〜12/30</b></li>
+    <li>お店：<b>鍋コース</b></li>
+  </ul></div>
+</div>
 <p>出欠と投票は、LINEに貼られるリンク先の<strong>Webページ</strong>で入力する。入力してもLINEのトークには何も流れない。</p>
-<div class="box">開始時刻は毎年 <b>18:00</b>。どの日も人数が少なければ中止。</div>
+<div class="box">どちらも開始時刻は <b>18:00</b>、予算は <b>飲み放題付き1人6,000円（税込）以内</b>。どの日も人数が少なければ中止。</div>
 
 <h2 id="schedule">2. 年間スケジュール</h2>
-<h3>忘年会（冬）</h3>
-<p>日付に応じて以下を処理する。</p>
+<p>夏と冬で同じ流れ。日付だけが違う。</p>
 <table>
-  <tr><th>日付</th><th>処理</th><th>送り先</th></tr>
-  <tr><td>11月第2土曜</td><td><b>出欠募集</b>：候補日と「出欠を入力する」ボタンを投稿</td><td>送信先グループ</td></tr>
-  <tr><td>11月第3土曜</td><td><b>リマインド</b>：まだの人への出欠のお願い（誰が入力したかは出さない）</td><td>送信先グループ</td></tr>
-  <tr><td>11月第4土曜 朝9時まで</td><td>出欠を受付（何度でも修正可）</td><td>―</td></tr>
-  <tr><td>11月第4土曜 朝9時</td><td><b>出欠締切・開催日決定</b>：最多の日に決定。候補3店を投票ボタン付きで投稿</td><td>送信先グループ</td></tr>
-  <tr><td>12月第2日曜いっぱい</td><td>投票を受付（誰でも投票できる。出欠が遅れた人・やっぱり来れる人も投票で参加）</td><td>―</td></tr>
-  <tr><td>翌日（月曜）朝9時</td><td><b>お店決定</b>：最終人数（出席＋投票した人）で空席を確認して決定・投稿。幹事が人数を確認してから予約（予約リンクは幹事にだけ）</td><td>送信先グループ＋幹事メール</td></tr>
+  <tr><th>処理</th><th class="s">🍺 暑気払い</th><th class="w">🍲 忘年会</th><th>送り先</th></tr>
+  <tr><td><b>出欠募集</b>：候補日と「出欠を入力する」ボタンを投稿</td><td>6月第1土曜</td><td>11月第2土曜</td><td>送信先グループ</td></tr>
+  <tr><td><b>リマインド</b>：まだの人への出欠のお願い（誰が入力したかは出さない）</td><td>6月第2土曜</td><td>11月第3土曜</td><td>送信先グループ</td></tr>
+  <tr><td><b>出欠締切・開催日決定</b>：最多の日に決定。候補3店を投票ボタン付きで投稿</td><td>6月第3土曜 朝9時</td><td>11月第4土曜 朝9時</td><td>送信先グループ</td></tr>
+  <tr><td>投票の受付（誰でも投票できる。出欠が遅れた人・やっぱり来れる人も投票で参加）</td><td>翌週の日曜いっぱい</td><td>12月第2日曜いっぱい</td><td>―</td></tr>
+  <tr><td><b>お店決定</b>：最終人数（出席＋投票した人）で空席を確認して決定・投稿。幹事が人数を確認してから予約（予約リンクは幹事にだけ）</td><td>その翌日（月曜）朝9時</td><td>その翌日（月曜）朝9時</td><td>送信先グループ＋幹事</td></tr>
+  <tr><td><b>開催</b></td><td>7月第2〜4土曜のどれか</td><td>12/27〜12/30のどれか</td><td>―</td></tr>
 </table>
-<p class="note">2027年の例：11/13(土) 出欠募集 → 11/20(土) リマインド → 11/27(土) 出欠締切・開催日決定・投票開始 → 12/12(日) 投票締切 → 12/13(月) お店決定。</p>
-
-<h3>暑気払い（夏）</h3>
-<p>同じ仕組みで、夏の暑気払いも自動で調整する。忘年会との違いは次のとおり。</p>
-<table>
-  <tr><th>日付</th><th>処理</th></tr>
-  <tr><td>6月第1土曜</td><td><b>出欠募集</b>（候補日：<b>7月の第2・第3・第4土曜</b>）</td></tr>
-  <tr><td>6月第2土曜</td><td><b>リマインド</b></td></tr>
-  <tr><td>6月第3土曜 朝9時</td><td><b>出欠締切・開催日決定</b>・候補3店で投票開始</td></tr>
-  <tr><td>その翌週の日曜いっぱい</td><td>投票を受付</td></tr>
-  <tr><td>翌日（月曜）朝9時</td><td><b>お店決定</b>（決め方は忘年会と同じ）</td></tr>
-</table>
-<ul>
-  <li>お店の条件は「鍋」を外し、<b>飲み放題付き・6,000円以内のコースならジャンル問わず</b>（ネット予約可・Google口コミ100件以上は同じ）。</li>
-  <li>開始は18:00、どの日も人数が少なければ中止、出欠表・投票ページは忘年会と同じ（見出しが「暑気払い」になる）。</li>
-</ul>
-<p class="note">2027年の例：6/5(土) 出欠募集 → 6/12(土) リマインド → 6/19(土) 出欠締切・開催日決定 → 6/27(日) 投票締切 → 6/28(月) お店決定。候補日は 7/10・7/17・7/24。</p>
+<p class="note">2027年の例　🍺 6/5(土) 出欠募集 → 6/12(土) リマインド → 6/19(土) 開催日決定 → 6/27(日) 投票締切 → 6/28(月) お店決定（候補日 7/10・7/17・7/24）<br>
+　　　　　　　🍲 11/13(土) 出欠募集 → 11/20(土) リマインド → 11/27(土) 開催日決定 → 12/12(日) 投票締切 → 12/13(月) お店決定（候補日 12/27〜12/30）</p>
 
 <h2 id="rules">3. 開催日・お店の決め方</h2>
 <h3>開催日</h3>
 <ul>
-  <li>12/27〜12/30 のうち「出席」の人数が最も多い日。同数なら早い日。</li>
+  <li>候補日のうち「出席」の人数が最も多い日。同数なら早い日。「未定」は出席に数えない。</li>
   <li>どの日も人数が少なければ中止。</li>
 </ul>
 <h3>投票の候補（3店）</h3>
 <div class="flow">
-  <div class="step"><b>① 下調べ10店</b>Google＋ホットペッパーの平均評価が高い順の上位10店（11月第2土曜）</div>
+  <div class="step"><b>① 下調べ10店</b>Google＋ホットペッパーの平均評価が高い順の上位10店（出欠募集の日）</div>
   <div class="step"><b>② 食べログ順に並べ替え</b>幹事が入力した食べログの点数が高い順</div>
   <div class="step"><b>③ 空席確認</b>開催日・18時・出席人数で、ホットペッパーのネット予約に空きがある店だけ</div>
   <div class="step"><b>④ 上位3店</b>予約可能なお店を優先する。1つもなければ候補を拡大して探す。</div>
@@ -114,7 +116,9 @@
 <table>
   <tr><th>段階</th><th>内容</th><th>データ元</th></tr>
   <tr><td>範囲</td><td>JR藤沢駅から1km以内、飲み放題あり・コースありの全店（約170店）</td><td>ホットペッパーAPI</td></tr>
-  <tr><td>コース条件</td><td>「鍋あり」の印（または名前に鍋・しゃぶ・すき焼）×「飲み放題」。条件内で最も高いコースを採用</td><td>ホットペッパーのコースページ</td></tr>
+  <tr><td>コース条件 🍺</td><td><b>暑気払い</b>：コース名か、お店の名前・ジャンルに「焼き鳥・串焼・鶏・刺身・お造り・鮮魚・海鮮・炉端・炭火・炙り・たたき・藁焼」などがあるお店の飲み放題コース。<b>鍋・しゃぶしゃぶ・すき焼のコースは外す</b></td><td>ホットペッパーのコースページ</td></tr>
+  <tr><td>コース条件 🍲</td><td><b>忘年会</b>：「鍋あり」の印（または名前に鍋・しゃぶ・すき焼）×「飲み放題」</td><td>ホットペッパーのコースページ</td></tr>
+  <tr><td>予算</td><td>税込6,000円以下。条件内で最も高いコースを採用</td><td>ホットペッパーのコースページ</td></tr>
   <tr><td>予約</td><td>ネット予約に対応している店だけ</td><td>ホットペッパーの店ページ</td></tr>
   <tr><td>口コミ数</td><td>Googleの口コミが100件以上</td><td>Google Places API (New)</td></tr>
   <tr><td>評価</td><td>Google評点とホットペッパー評点の平均（片方しかなければその値）。下調べの順位に使う</td><td>Google／ホットペッパー</td></tr>
@@ -126,28 +130,30 @@
 <h2 id="pages">5. 画面（Webページ）</h2>
 <h3>出欠表ページ（参加者向け）<span class="tag">LINEの「出欠を入力する」から</span></h3>
 <ul>
+  <li>見出しは開催ごと（「🍺 2027年 暑気払い」は青、「🍲 2027年 忘年会」は赤）。夏と冬で出欠・投票は別々。</li>
   <li>上段：全員の出欠表（名前・日付ごとの出席／未定／欠席・コメント・出席人数。最多の日を強調。未定は出席に数えない）</li>
   <li>スマホ（画面幅480px以下）では日付の見出しを2行にし、文字と余白を少し小さくして、表全体（全候補日とコメント）を横スクロールなしで表示する</li>
   <li>下段：入力欄（名前・日ごとの「出席」「未定」「欠席」・コメント）。表の名前を押すとその人の回答を修正・削除できる</li>
   <li>開催日決定後：入力欄は締め切り。上に開催日・出席者・投票状況（順位・票数・誰が投票したか）と投票欄（名前を入れてお店を選ぶ）を表示</li>
   <li>各店に「コースを見る」「食べログで見る」リンク、評価（食べログ・Google・ホットペッパー）、価格、空き状況</li>
 </ul>
+
 <h2 id="line">6. LINEに送るメッセージ</h2>
 <table>
   <tr><th>タイミング</th><th>内容</th></tr>
-  <tr><td>11月第2土曜</td><td>出欠募集カード（候補日・締切・「出欠を入力する」ボタン）</td></tr>
-  <tr><td>11月第3土曜</td><td>リマインドのカード（締切・「出欠を入力する」ボタン）</td></tr>
-  <tr><td>11月第4土曜（中止）</td><td>中止のお知らせ</td></tr>
-  <tr><td>11月第4土曜（開催）</td><td>開催日・時刻・出席者・投票締切＋候補3店のカード（写真・評価・コース・価格・空き・投票／コース／食べログボタン）</td></tr>
-  <tr><td>12月第2日曜の翌日（月曜）</td><td>決定のお知らせ（日時・店・コース・価格・最終人数・投票結果の順位表・「幹事が人数を確認してから予約」）</td></tr>
-  <tr><td>随時</td><td>グループで「状況」と送ると、出欠・投票の集計と出欠表のリンクを返信（送信先グループのみ）</td></tr>
+  <tr><td>出欠募集の日</td><td>出欠募集カード（🍺暑気払いは青、🍲忘年会は赤。候補日・締切・「出欠を入力する」ボタン）</td></tr>
+  <tr><td>リマインドの日</td><td>リマインドのカード（締切・「出欠を入力する」ボタン）</td></tr>
+  <tr><td>出欠締切（中止）</td><td>中止のお知らせ</td></tr>
+  <tr><td>出欠締切（開催）</td><td>開催日・時刻・出席者・投票締切＋候補3店のカード（写真・評価・コース・価格・空き・投票／コース／食べログボタン）</td></tr>
+  <tr><td>投票締切の翌日</td><td>決定のお知らせ（日時・店・コース・価格・最終人数・投票結果の順位表・「幹事が人数を確認してから予約」）</td></tr>
+  <tr><td>随時</td><td>グループで「状況」と送ると、出欠・投票の集計と出欠表のリンクを返信（6月〜7月は暑気払い、それ以外は忘年会）</td></tr>
 </table>
-<p class="note">出欠や投票を入力してもトークには何も流れない。招待されたときの挨拶もしない（v22〜）。</p>
+<p class="note">出欠や投票を入力してもトークには何も流れない。招待されたときの挨拶もしない。</p>
 
 <h2 id="groups">7. 送信先グループ</h2>
 <table>
   <tr><th>種類</th><th>役割</th><th>現在</th></tr>
-  <tr><td>送信先グループ</td><td>出欠募集・開催決定・お店決定を送るグループ</td><td>球嵐</td></tr>
+  <tr><td>送信先グループ</td><td>暑気払い・忘年会の出欠募集・開催決定・お店決定を送るグループ</td><td>球嵐</td></tr>
   <tr><td>保留中のグループ</td><td>招待されたが、まだ送信先にしていないグループ</td><td>―</td></tr>
 </table>
 <div class="box">Botを新しいグループに招待しても送信先は自動では変わらず、「保留中」に記録されるだけ。送信先の切り替えは幹事の管理操作でのみ行う（誤招待・なりすまし対策）。</div>
@@ -155,17 +161,16 @@
 <h2 id="arch">8. システム構成</h2>
 <table>
   <tr><th>部品</th><th>内容</th></tr>
-  <tr><td>Google Apps Script</td><td>本体。Webアプリ（出欠表ページへのデータ提供、食べログ入力ページ、LINE Webhook）と毎朝のトリガー。所有者のGoogleアカウントで動作</td></tr>
+  <tr><td>Google Apps Script</td><td>本体。Webアプリ（出欠表ページへのデータ提供、食べログ入力ページ、LINE Webhook）と毎朝9時のトリガー（暑気払い・忘年会の両方を処理）。所有者のGoogleアカウントで動作</td></tr>
   <tr><td>GitHub Pages</td><td>出欠表・投票ページ（https://manzai1983-ja.github.io/bonenkai-spec/app/）。データはGASに問い合わせる</td></tr>
   <tr><td>LINE公式アカウント「忘年会幹事」</td><td>Messaging API。チャネルIDとシークレットから都度15分の短期トークンを発行して送信</td></tr>
-  <tr><td>Googleスプレッドシート</td><td>「忘年会幹事Bot_記録」：出欠・コメント・投票・候補店・ログ</td></tr>
+  <tr><td>Googleスプレッドシート</td><td>「忘年会幹事Bot_記録」：出欠・コメント・投票・候補店・ログ（暑気払いは「年」の列が 2027S のように S 付き）</td></tr>
   <tr><td>Google Cloud</td><td>Places API (New) 用。Places専用に制限したAPIキー</td></tr>
   <tr><td>ホットペッパーグルメAPI</td><td>店の検索（無料）。コース・評点・空席は店のWebページから読み取り</td></tr>
 </table>
 
-
 </main>
-<footer>忘年会幹事Bot 仕様書 ／ 2026-12-05</footer>
+<footer>幹事Bot 仕様書（暑気払い・忘年会） ／ 2026-12-30</footer>
 
 </body>
 </html>
