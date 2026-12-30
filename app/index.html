@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>忘年会 出欠表</title>
+<title>出欠表</title>
 <style>
   body { font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; margin: 0; color: #222; background: #faf7f5; }
   header { background: #B8322A; color: #fff; padding: 10px 12px; font-size: 18px; font-weight: bold; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 5; }
@@ -68,14 +68,13 @@
 </head>
 <body>
 <!-- LINE の特定のトークを開くURLは無いので、トーク一覧を開く（LINE内のブラウザなら右上の×でも戻れる） -->
-<header><a class="back" href="https://line.me/R/nv/chat">← LINEに戻る</a><span>🍲 <span id="yr"></span>年 忘年会</span></header>
+<header><a class="back" href="https://line.me/R/nv/chat">← LINEに戻る</a><span id="ttl">出欠表</span></header>
 <main>
   <div id="app"><div class="card">読み込み中…</div></div>
   <a class="backbtn" href="https://line.me/R/nv/chat">LINEのトークに戻る</a>
 </main>
 <script>
-var Q = new URLSearchParams(location.search), KEY = Q.get('v') || '', YEAR = Number(Q.get('y')) || new Date().getFullYear();
-document.getElementById('yr').textContent = YEAR;
+var Q = new URLSearchParams(location.search), KEY = Q.get('v') || '', YEAR = Q.get('y') || String(new Date().getFullYear());
 var API = "https://script.google.com/macros/s/AKfycbwuY9vIzQzCARitr7E7-LmTdB9PiarpUKAwd9sxHJppqMZEYPT7vbnylTafGJnsB5qP/exec";
 function rpc(fn, args) {
   return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: fn, args: [KEY, YEAR].concat(args || []) }) })
@@ -225,8 +224,10 @@ function vote() {
 
 function render() {
   var h = '';
+  if (D.title) { document.getElementById('ttl').textContent = D.icon + ' ' + D.title; document.title = D.title + ' 出欠表'; }
+  if (D.summer) document.querySelector('header').style.background = '#1E7FB8';
   if (!D.invited) h = '<div class="card">まだ出欠募集は始まっていません。</div>';
-  else if (D.cancelled) h = '<div class="card"><h2>今年は中止になりました</h2><p class="note">またの機会に！</p></div><div class="card"><h2>出欠表</h2>' + table() + '</div>';
+  else if (D.cancelled) h = '<div class="card"><h2>今回は中止になりました</h2><p class="note">またの機会に！</p></div><div class="card"><h2>出欠表</h2>' + table() + '</div>';
   else {
     if (D.event) h += voteHtml();
     h += '<div class="card"><h2>出欠表' + (D.locked ? '（締切済み）' : '') + '</h2>' + table() + '</div>';
